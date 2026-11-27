@@ -5,5 +5,5 @@ client = TestClient(app)                        # Crear cliente de pruebas
 
 def test_health():                              # Definir prueba
     response = client.get("/health")            # Consultar endpoint
-    assert response.status_code == 500          # Verificar HTTP 200
+    assert response.status_code == 200          # Verificar HTTP 200
     assert response.json()["status"] == "ok"     # Verificar contenido
