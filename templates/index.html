@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spotify Popularity Predictor</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #121212;
+      color: #f5f5f5;
+      margin: 0;
+      padding: 24px;
+    }
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #1e1e1e;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin-top: 0;
+      color: #1db954;
+      font-size: 1.6rem;
+    }
+    p.subtitle {
+      color: #b3b3b3;
+      margin-bottom: 24px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+    label {
+      font-size: 0.85rem;
+      color: #cccccc;
+      margin-bottom: 6px;
+    }
+    input {
+      background: #2a2a2a;
+      border: 1px solid #3e3e3e;
+      color: #ffffff;
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+    input:focus {
+      outline: none;
+      border-color: #1db954;
+    }
+    button {
+      margin-top: 24px;
+      width: 100%;
+      padding: 12px;
+      background-color: #1db954;
+      color: #000000;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #1ed760;
+    }
+    .result {
+      margin-top: 24px;
+      padding: 18px;
+      border-radius: 8px;
+      background: #252525;
+      border-left: 5px solid #1db954;
+      display: none;
+    }
+    .result.error {
+      border-left-color: #e53935;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #333333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Spotify Popularity Predictor</h1>
+    <p class="subtitle">Introduce las características de una pista para predecir si alcanzará alta popularidad.</p>
+
+    <form id="predictForm">
+      <div class="grid">
+        <div class="field">
+          <label for="energy">Energy (0.0 - 1.0)</label>
+          <input type="number" step="0.01" id="energy" value="0.72" required />
+        </div>
+        <div class="field">
+          <label for="danceability">Danceability (0.0 - 1.0)</label>
+          <input type="number" step="0.01" id="danceability" value="0.75" required />
+        </div>
+        <div class="field">
+          <label for="valence">Valence (0.0 - 1.0)</label>
+          <input type="number" step="0.01" id="valence" value="0.68" required />
+        </div>
+        <div class="field">
+          <label for="tempo">Tempo (BPM)</label>
+          <input type="number" step="0.1" id="tempo" value="120.0" required />
+        </div>
+        <div class="field">
+          <label for="loudness">Loudness (dB)</label>
+          <input type="number" step="0.1" id="loudness" value="-5.5" required />
+        </div>
+        <div class="field">
+          <label for="acousticness">Acousticness (0.0 - 1.0)</label>
+          <input type="number" step="0.01" id="acousticness" value="0.15" required />
+        </div>
+        <div class="field">
+          <label for="liveness">Liveness (0.0 - 1.0)</label>
+          <input type="number" step="0.01" id="liveness" value="0.12" required />
+        </div>
+        <div class="field">
+          <label for="speechiness">Speechiness (0.0 - 1.0)</label>
+          <input type="number" step="0.01" id="speechiness" value="0.05" required />
+        </div>
+        <div class="field">
+          <label for="instrumentalness">Instrumentalness (0.0 - 1.0)</label>
+          <input type="number" step="0.01" id="instrumentalness" value="0.0" required />
+        </div>
+        <div class="field">
+          <label for="duration_ms">Duración (ms)</label>
+          <input type="number" id="duration_ms" value="210000" required />
+        </div>
+        <div class="field">
+          <label for="track_album_release_year">Año de lanzamiento</label>
+          <input type="number" id="track_album_release_year" value="2024" required />
+        </div>
+        <div class="field">
+          <label for="time_signature">Time Signature (Compás)</label>
+          <input type="number" id="time_signature" value="4" required />
+        </div>
+        <div class="field">
+          <label for="mode">Mode (1 = Mayor, 0 = Menor)</label>
+          <input type="number" id="mode" value="1" required />
+        </div>
+        <div class="field">
+          <label for="key">Key (-1 a 11)</label>
+          <input type="number" id="key" value="7" required />
+        </div>
+        <div class="field">
+          <label for="playlist_genre">Playlist Genre</label>
+          <input type="text" id="playlist_genre" value="pop" required />
+        </div>
+        <div class="field">
+          <label for="playlist_subgenre">Playlist Subgenre</label>
+          <input type="text" id="playlist_subgenre" value="mainstream" required />
+        </div>
+      </div>
+
+      <button type="submit">Predecir Popularidad</button>
+    </form>
+
+    <div id="resultBox" class="result"></div>
+  </div>
+
+  <script>
+    const intFields = new Set([
+      "time_signature",
+      "mode",
+      "key",
+      "duration_ms",
+      "track_album_release_year"
+    ]);
+
+    const strFields = new Set([
+      "playlist_genre",
+      "playlist_subgenre"
+    ]);
+
+    document.getElementById("predictForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {};
+
+      document.querySelectorAll("#predictForm input").forEach((input) => {
+        const id = input.id;
+        if (strFields.has(id)) {
+          payload[id] = input.value.trim();
+        } else if (intFields.has(id)) {
+          payload[id] = parseInt(input.value, 10);
+        } else {
+          payload[id] = parseFloat(input.value);
+        }
+      });
+
+      const resultBox = document.getElementById("resultBox");
+      resultBox.style.display = "block";
+      resultBox.classList.remove("error");
+      resultBox.innerHTML = "Calculando predicción...";
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          resultBox.classList.add("error");
+          resultBox.innerHTML = `<strong>Error de validación (${response.status}):</strong><pre>${JSON.stringify(data.detail, null, 2)}</pre>`;
+          return;
+        }
+
+        const pct = (data.popularity_probability * 100).toFixed(2);
+        resultBox.innerHTML = `
+          <p><strong>Predicción:</strong> ${data.prediction} (${data.message})</p>
+          <p><strong>Probabilidad estimada:</strong> ${pct}% (${data.popularity_probability})</p>
+          <p><strong>Nivel de probabilidad (risk_level):</strong> <span class="badge">${data.risk_level}</span></p>
+        `;
+      } catch (err) {
+        resultBox.classList.add("error");
+        resultBox.innerHTML = `<strong>Error de conexión:</strong> ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
