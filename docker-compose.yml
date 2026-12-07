@@ -1,0 +1,11 @@
+services:
+  spotify-mlops:
+    build: .
+    container_name: spotify-mlops-app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ./models:/app/models
